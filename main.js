@@ -1,3 +1,5 @@
+import { enableRequest, goToRequest } from './request.js';
+import { calendar, formatDate } from './dates.js';
 const $ = (selector) => document.querySelector(selector);
 const $$ = (selector) => [...document.querySelectorAll(selector)];
 const reduced = matchMedia('(prefers-reduced-motion: reduce)');
@@ -146,6 +148,7 @@ function swap(el, photo, alt) {
 }
 function choose(index) {
   active = index;
+  trip.selectedIndex = index;
   const r = routes[index];
   $$('.choices button').forEach((btn, j) =>
     btn.setAttribute('aria-pressed', j === index),
@@ -158,9 +161,9 @@ function choose(index) {
     .map(([time, stop]) => `<li><time>${time}</time>${stop}</li>`)
     .join('');
   $('.price span').textContent = r.fare + ' € за яхту';
+  recalculate();
 }
 $$('.choices button').forEach((btn, j) => (btn.onclick = () => choose(j)));
-choose(0);
 const moods = [
   [
     2,
@@ -218,6 +221,7 @@ function cost() {
   );
 }
 function recalculate() {
+  syncRequest();
   const r = routes[trip.selectedIndex];
   $('#summary').textContent =
     r.stops[0][0] +
@@ -247,18 +251,18 @@ $$('[data-plan]').forEach(
       planner.scrollTop = 0;
     }),
 );
-$('form').onchange = () => {
+$('dialog form').onchange = () => {
   if (trip.selectedIndex !== active) choose(trip.selectedIndex);
-  recalculate();
+  else recalculate();
 };
 const party = () => number(Number(guests.value), ['гость', 'гостя', 'гостей']);
-$('form').onsubmit = (e) => {
+$('dialog form').onsubmit = (e) => {
   e.preventDefault();
   const r = routes[trip.selectedIndex];
   download(
-    'Маревия ' + date.value,
+    'По ветру ' + date.value,
     [
-      'МАРЕВИЯ · ' + r.name,
+      'ПО ВЕТРУ · ' + r.name,
       new Date(date.value + 'T12:00:00').toLocaleDateString('ru-RU') +
         ' · ' +
         party() +
@@ -275,7 +279,7 @@ $('form').onsubmit = (e) => {
   );
 };
 $('#calendar').onclick = () => {
-  if (!$('form').reportValidity()) return;
+  if (!$('dialog form').reportValidity()) return;
   const r = routes[trip.selectedIndex];
   const stamp =
     new Date().toISOString().replaceAll(/[-:]/g, '').slice(0, 15) + 'Z';
@@ -288,13 +292,13 @@ $('#calendar').onclick = () => {
   const lines = [
     'BEGIN:VCALENDAR',
     'VERSION:2.0',
-    'PRODID:-//Marevia//Plan//RU',
+    'PRODID:-//PoVetru//Plan//RU',
     'BEGIN:VEVENT',
-    'UID:' + date.value + '-' + trip.selectedIndex + '@marevia.example',
+    'UID:' + date.value + '-' + trip.selectedIndex + '@povetru.example',
     'DTSTAMP:' + stamp,
     'DTSTART' + local(r.stops[0][0]),
     'DTEND' + local(r.stops.at(-1)[0]),
-    'SUMMARY:Маревия · ' + r.name,
+    'SUMMARY:По ветру · ' + r.name,
     'LOCATION:Пальма-де-Майорка',
     'DESCRIPTION:План без брони. ' + party() + ' · ' + cost() + ' €',
     'STATUS:TENTATIVE',
@@ -302,9 +306,114 @@ $('#calendar').onclick = () => {
     'END:VCALENDAR',
     '',
   ];
-  download('Маревия ' + date.value, lines.join('\r\n'), true);
+  download('По ветру ' + date.value, lines.join('\r\n'), true);
 };
-recalculate();
+const route = $('#route'),
+  seats = $('#seats'),
+  lunch = $('#lunch'),
+  camera = $('#camera');
+const dateButton = $('#choose-date'),
+  popup = $('#sail-dates');
+seats.innerHTML = guests.innerHTML;
+route.replaceChildren(
+  ...routes.map((r) => new Option(r.name + ' · ' + r.location)),
+);
+function showPicker(open) {
+  popup.hidden = !open;
+  dateButton.setAttribute('aria-expanded', open);
+  if (open) {
+    sailDays.sync(date.value);
+    const selected =
+      popup.querySelector('[aria-pressed="true"]') ||
+      popup.querySelector('.days button:enabled');
+    selected?.focus({ preventScroll: true });
+    if (popup.getBoundingClientRect().bottom > innerHeight)
+      popup.scrollIntoView({ block: 'nearest' });
+  }
+}
+const sailDays = calendar(popup, {
+  min: date.min,
+  onSelect(day) {
+    date.value = day;
+    recalculate();
+    showPicker(false);
+    dateButton.focus({ preventScroll: true });
+  },
+});
+dateButton.onclick = () => showPicker(popup.hidden);
+document.addEventListener('click', (e) => {
+  if (!e.composedPath().includes($('.chooser'))) showPicker(false);
+});
+$('.chooser').addEventListener('focusout', (e) => {
+  if (e.relatedTarget && !$('.chooser').contains(e.relatedTarget))
+    showPicker(false);
+});
+$('.chooser').addEventListener('keydown', (e) => {
+  if (e.key === 'Escape') {
+    showPicker(false);
+    dateButton.focus();
+  }
+});
+function syncRequest() {
+  const r = routes[active];
+  $('#sail-error').textContent = '';
+  route.selectedIndex = active;
+  seats.value = guests.value;
+  lunch.checked = food.checked;
+  camera.checked = photo.checked;
+  dateButton.querySelector('span').textContent = formatDate(date.value);
+  $('.payline strong').textContent = cost() + ' €';
+  $('#sail-when').textContent =
+    r.location +
+    '\n' +
+    r.stops[0][0] +
+    ' — ' +
+    r.stops.at(-1)[0] +
+    '  ·  ' +
+    r.time;
+}
+route.onchange = () => choose(route.selectedIndex);
+seats.onchange = () => {
+  guests.value = seats.value;
+  recalculate();
+};
+lunch.onchange = () => {
+  food.checked = lunch.checked;
+  recalculate();
+};
+camera.onchange = () => {
+  photo.checked = camera.checked;
+  recalculate();
+};
+$('#checkout').onclick = () => {
+  if (!$('dialog form').reportValidity()) return;
+  recalculate();
+  goToRequest(planner);
+};
+enableRequest({
+  validate() {
+    if (!date.validity.valid) {
+      $('#sail-error').textContent = 'Выберите дату начиная с завтрашнего дня.';
+      dateButton.focus();
+      return false;
+    }
+    return true;
+  },
+  summary: () =>
+    routes[active].name +
+    ' · ' +
+    routes[active].location +
+    '\n' +
+    formatDate(date.value) +
+    ' в ' +
+    routes[active].stops[0][0] +
+    '\n' +
+    party() +
+    ' · ' +
+    cost() +
+    ' € за яхту',
+});
+choose(0);
 reveal(
-  '.intro h2,.facts,.routes figure,.route-text,.occasion-body,.diptych figure,.album,.ledger>div,.depart h2,.questions h2,.final h2',
+  '.intro h2,.facts,.routes figure,.route-text,.occasion-body,.diptych figure,.album,.ledger>div,.depart h2,.questions h2,.sail-photo h2,.pass',
 );

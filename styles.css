@@ -607,28 +607,6 @@ summary {
 details p {
   padding-bottom: 1.4em;
 }
-.final {
-  padding: 8vw 5%;
-  text-align: center;
-  background:
-    linear-gradient(#09283999, #051e2ab8),
-    url('./assets/sea.webp') center 72% / cover;
-  color: var(--shell);
-  margin: 0 2.1vw;
-  border-radius: 12vw 0;
-}
-.final .book {
-  margin: auto;
-  background: var(--shell);
-  color: var(--sea);
-}
-.final .book:hover {
-  background: var(--sea);
-  color: white;
-}
-.final h2 {
-  margin: 0.35em 0 0.55em;
-}
 footer {
   height: auto;
   padding-block: 3.5em;
@@ -998,14 +976,6 @@ dialog small {
   }
   summary {
     font-size: 17px;
-  }
-  .final {
-    padding: 66px 0;
-    margin-inline: 12px;
-    border-radius: 65px 0;
-  }
-  .final h2 {
-    font-size: 12vw;
   }
   footer {
     padding: 48px 6%;
@@ -1573,12 +1543,6 @@ dialog input:not([type='checkbox']) {
   }
   .price .book {
     font-size: 11px;
-  }
-  .final h2 {
-    font-size: 11vw;
-  }
-  .final {
-    padding: 72px 16px;
   }
   .questions {
     gap: 22px;

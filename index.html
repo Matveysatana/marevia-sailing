@@ -3,7 +3,7 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>Маревия — прогулки под парусом на Майорке</title>
+    <title>По ветру — прогулки под парусом на Майорке</title>
     <meta
       name="description"
       content="Яхта со шкипером для вашей компании. Выберите маршрут из Пальмы, время, меню и соберите свой день на воде."
@@ -11,20 +11,29 @@
     <link rel="icon" type="image/svg+xml" href="./mark.svg" />
     <link rel="preload" as="image" href="./assets/sea.webp" />
     <link rel="stylesheet" href="./styles.css" />
+    <link rel="stylesheet" href="./request.css" />
     <script type="module" src="./main.js"></script>
   </head>
   <body id="top">
     <header>
-      <a href="#top" class="brand"
+      <a class="brand" href="#top"
         ><svg
           xmlns="http://www.w3.org/2000/svg"
-          viewBox="0 0 64 56"
+          aria-hidden="true"
+          viewBox="0 0 76 55"
           fill="currentColor"
         >
           <path
-            d="M31 2Q21 25 5 37q15-5 26 1ZM35 0v39q11-6 23-2Q43 24 35 0ZM3 41q28 10 58-1-8 10-17 11H16z"
+            d="M38 1Q15 18 7 36Q19 31 31 35Q26 21 38 1Zm5 2Q33 17 35 36q14 7 32 0Q54 28 43 3Z"
+          />
+          <path
+            d="M2 43q15-6 34 0t38-1M14 49q7-3 21 1t26 0"
+            stroke="currentColor"
+            stroke-linecap="round"
+            stroke-width="3"
+            fill="none"
           /></svg
-        >Маревия</a
+        >По ветру</a
       >
       <nav id="nav">
         <a href="#voyages">Маршруты</a><a href="#yacht">Яхта</a
@@ -329,7 +338,7 @@
           </div>
         </div>
       </section>
-      <section class="depart">
+      <section class="depart" id="pier">
         <div class="wrap">
           <span class="micro">Точка встречи</span>
           <h2>У причала <em>в Пальме</em></h2>
@@ -387,38 +396,153 @@
             <details>
               <summary>Как подтвердить бронирование?</summary>
               <p>
-                «Маревия» — концепт для портфолио. Расчёт, маршрут и событие
-                календаря сохраняются на вашем устройстве. Реальных заявок и
-                платежей нет.
+                Выберите прогулку, дату и число мест. Укажите имя и электронную
+                почту в заявке. Сохранить маршрут и добавить его в календарь
+                можно в разделе «План выхода».
               </p>
             </details>
           </div>
         </div>
       </section>
-      <section class="final">
-        <span class="micro">Из бухты Пальмы</span>
-        <h2>До встречи <em>в море</em></h2>
-        <button class="book" data-plan>
-          Составить план
-          <svg class="icon diagonal" aria-hidden="true" viewBox="0 0 24 24">
-            <path d="M5 19 19 5M6 5h13v13" />
+      <section id="request" class="inquiry" aria-label="Заявка на прогулку">
+        <form method="dialog" novalidate tabindex="-1">
+          <div class="sail-photo">
+            <span class="micro">Пальма · Майорка</span>
+            <h2>До встречи <br /><em>в море</em></h2>
+            <p id="sail-when"></p>
+          </div>
+          <div class="pass">
+            <span class="micro">Заявка на прогулку</span>
+            <label>Маршрут и место остановки<select id="route"></select></label>
+            <div class="sail-choices">
+              <div class="chooser">
+                <span>Дата выхода</span
+                ><button
+                  type="button"
+                  aria-haspopup="dialog"
+                  aria-controls="sail-dates"
+                  aria-expanded="false"
+                  id="choose-date"
+                >
+                  <span></span
+                  ><svg viewBox="0 0 24 24" class="icon" aria-hidden="true">
+                    <path d="M4 5h16v16H4zM4 10h16M8 3v4m8-4v4" />
+                  </svg>
+                </button>
+                <div
+                  class="dates"
+                  role="dialog"
+                  aria-label="Выбрать дату выхода"
+                  id="sail-dates"
+                  hidden
+                ></div>
+              </div>
+              <label>Мест на борту<select id="seats"></select></label>
+            </div>
+            <p class="field-error" role="alert" id="sail-error"></p>
+            <div class="onboard">
+              <label><input type="checkbox" id="lunch" />Пикник</label
+              ><label><input type="checkbox" id="camera" />Фотограф</label>
+            </div>
+            <div class="contacts">
+              <label
+                >Имя<input
+                  type="text"
+                  autocomplete="given-name"
+                  required
+                  maxlength="60"
+                  data-contact
+                  aria-describedby="name-hint"
+                  placeholder="Анна" /><span
+                  class="field-error"
+                  id="name-hint"
+                  aria-live="polite"
+                ></span
+              ></label>
+              <label
+                >Электронная почта<input
+                  type="email"
+                  required
+                  autocomplete="email"
+                  inputmode="email"
+                  maxlength="254"
+                  data-contact
+                  aria-describedby="mail-hint"
+                  placeholder="anna@mail.ru" /><span
+                  class="field-error"
+                  id="mail-hint"
+                  aria-live="polite"
+                ></span
+              ></label>
+            </div>
+            <div class="payline">
+              <span>Итого за яхту</span><strong aria-live="polite"></strong>
+            </div>
+            <button type="submit" class="book">Отправить заявку</button>
+          </div>
+        </form>
+        <div class="sent" hidden role="status">
+          <svg
+            viewBox="0 0 72 72"
+            aria-hidden="true"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="3"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+          >
+            <circle cx="36" cy="36" r="33" />
+            <path d="m22 37 10 10 19-22" />
           </svg>
-        </button>
+          <h2 tabindex="-1">Заявка отправлена!</h2>
+          <p></p>
+          <button type="button" class="book">Новая заявка</button>
+        </div>
       </section>
     </main>
-    <footer>
-      <a href="#top" class="brand"
-        ><svg
-          xmlns="http://www.w3.org/2000/svg"
-          viewBox="0 0 64 56"
-          fill="currentColor"
-        >
-          <path
-            d="M31 2Q21 25 5 37q15-5 26 1ZM35 0v39q11-6 23-2Q43 24 35 0ZM3 41q28 10 58-1-8 10-17 11H16z"
-          /></svg
-        >Маревия</a
-      ><span>Концепт прогулок на яхте · Майорка</span
-      ><a href="#top">Наверх ↑</a>
+    <footer class="end">
+      <div class="wrap">
+        <div class="sign">
+          <a class="brand" href="#top"
+            ><svg
+              xmlns="http://www.w3.org/2000/svg"
+              aria-hidden="true"
+              viewBox="0 0 76 55"
+              fill="currentColor"
+            >
+              <path
+                d="M38 1Q15 18 7 36Q19 31 31 35Q26 21 38 1Zm5 2Q33 17 35 36q14 7 32 0Q54 28 43 3Z"
+              />
+              <path
+                d="M2 43q15-6 34 0t38-1M14 49q7-3 21 1t26 0"
+                stroke="currentColor"
+                stroke-linecap="round"
+                stroke-width="3"
+                fill="none"
+              /></svg
+            >По ветру</a
+          >
+          <p>Прогулки под парусом</p>
+        </div>
+        <div class="directory">
+          <strong>На воде</strong><a href="#voyages">Маршруты</a
+          ><a href="#occasion">Повод для прогулки</a
+          ><a href="#yacht">Наша яхта</a>
+        </div>
+        <div class="directory">
+          <strong>Перед выходом</strong><a href="#pier">Где встречаемся</a
+          ><a href="#questions">Вопросы</a
+          ><a href="#request">Оставить заявку</a>
+        </div>
+        <a class="up" href="#top" aria-label="Наверх"
+          ><svg viewBox="0 0 24 24" class="icon" aria-hidden="true">
+            <path d="M12 20V4m-7 7 7-7 7 7" /></svg
+        ></a>
+        <div class="endnote">
+          <p>© По ветру · Концепт</p>
+          <p>Пальма, Майорка · До 8 гостей</p>
+        </div>
+      </div>
     </footer>
     <dialog aria-labelledby="day-title">
       <button type="button" class="close" aria-label="Закрыть">
@@ -427,7 +551,7 @@
         </svg>
       </button>
       <form>
-        <span class="micro">Маревия / Пальма</span>
+        <span class="micro">По ветру / Пальма</span>
         <h2 id="day-title">Ваш <em>маршрут</em></h2>
         <label>Прогулка<select id="trip"></select></label>
         <div class="group">
@@ -457,7 +581,8 @@
         <div class="total" aria-live="polite">
           Итого за яхту <strong></strong>
         </div>
-        <button class="book">
+        <button type="button" id="checkout" class="book">К заявке</button
+        ><button type="submit" class="download">
           Скачать маршрут
           <svg class="icon save" aria-hidden="true" viewBox="0 0 24 24">
             <path d="M12 2v13m-5-5 5 5 5-5M4 16v5h16v-5" />
@@ -468,10 +593,6 @@
             <path d="M4 5h16v16H4zM4 10h16M8 3v4m8-4v4" />
           </svg>
         </button>
-        <small
-          >Пример поездки. Файл сохраняется на устройстве без бронирования и
-          оплаты.</small
-        >
       </form>
     </dialog>
   </body>
