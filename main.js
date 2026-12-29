@@ -30,61 +30,91 @@ for (const dialog of $$('dialog')) {
       dialog.close();
   });
 }
-function download(name, content) {
+function download(name, content, calendar = false) {
   const url = URL.createObjectURL(
-    new Blob([content], { type: 'text/plain;charset=utf-8' }),
+    new Blob([content], {
+      type: calendar
+        ? 'text/calendar;charset=utf-8'
+        : 'text/plain;charset=utf-8',
+    }),
   );
   const link = document.createElement('a');
   link.href = url;
-  link.download = name + '.txt';
+  link.download = name + (calendar ? '.ics' : '.txt');
   link.click();
   setTimeout(() => URL.revokeObjectURL(url), 3000);
 }
 
+function reveal(selector) {
+  if (reduced.matches || !('IntersectionObserver' in window)) return;
+  const observer = new IntersectionObserver(
+    (entries) => {
+      for (const entry of entries)
+        if (entry.isIntersecting) {
+          observer.unobserve(entry.target);
+          entry.target.animate(
+            [
+              { opacity: 0, transform: 'translate3d(0,24px,0)' },
+              { opacity: 1, transform: 'translate3d(0,0,0)' },
+            ],
+            { duration: 660, easing: 'cubic-bezier(.18,.7,.22,1)' },
+          );
+        }
+    },
+    { threshold: 0.08 },
+  );
+  $$(selector).forEach((el) => observer.observe(el));
+}
+function number(value, forms) {
+  const form = new Intl.PluralRules('ru-RU').select(value);
+  return value + ' ' + forms[form === 'one' ? 0 : form === 'few' ? 1 : 2];
+}
+
 const routes = [
   {
-    name: 'Morning blue',
-    time: '4 hours',
+    name: 'Утро в бухте',
+    time: '4 часа',
     fare: 540,
     photo: 'cove',
-    alt: 'A yacht anchored in a quiet turquoise cove',
-    location: 'Cala Comtessa',
+    alt: 'Белая яхта в бухте с бирюзовой водой',
+    location: 'Кала-Комтесса',
     description:
-      'Catch the first breeze across the bay. Anchor off the pines at Cala Comtessa and swim before the beach fills up.',
+      'Ловим первый бриз, идём вдоль побережья и бросаем якорь у сосен. Успеем искупаться, пока пляж ещё пуст.',
     stops: [
-      ['09:00', 'Leave Palma'],
-      ['10:15', 'Swim at Cala Comtessa'],
-      ['13:00', 'Return to port'],
+      ['09:00', 'Отходим из Пальмы'],
+      ['10:15', 'Купание в Кала-Комтесса'],
+      ['13:00', 'Обратно в порт'],
     ],
   },
   {
-    name: 'A day adrift',
-    time: '7 hours',
+    name: 'День на воде',
+    time: '7 часов',
     fare: 890,
     photo: 'deck',
-    alt: 'View from the deck of a rocky pine-lined inlet',
-    location: 'Portals Vells',
+    alt: 'Скалистый берег с палубы яхты',
+    location: 'Порталс-Вельс',
     description:
-      'Follow the coast west to Portals Vells. Paddle along the limestone shore and spend the afternoon at anchor over a sandy seabed.',
+      'Держим курс на запад. Исследуем скалы на сапборде, обедаем у берега и отдыхаем на якоре над песчаным дном.',
     stops: [
-      ['10:00', 'Leave Palma'],
-      ['12:00', 'Lunch and a swim at Portals Vells'],
-      ['17:00', 'Return to port'],
+      ['10:00', 'Отходим из Пальмы'],
+      ['12:00', 'Обед в Порталс-Вельс'],
+      ['14:30', 'Купание и сапборд'],
+      ['17:00', 'Обратно в порт'],
     ],
   },
   {
-    name: 'Last light',
-    time: '2½ hours',
+    name: 'На закате',
+    time: '2,5 часа',
     fare: 395,
     photo: 'sunset',
-    alt: 'Sails silhouetted against a copper sunset',
-    location: 'Bay of Palma',
+    alt: 'Паруса на фоне медного заката',
+    location: 'Бухта Пальмы',
     description:
-      'Glide past the harbour wall as the light softens. Watch the last sun on the cathedral and follow the shore lights home.',
+      'Выходим за волнорез, когда жара спадает. Смотрим, как гаснут последние лучи на соборе, и по огням набережной возвращаемся в город.',
     stops: [
-      ['18:30', 'Leave Palma'],
-      ['20:00', 'Drift in the bay'],
-      ['21:00', 'Return to port'],
+      ['18:30', 'Отходим из Пальмы'],
+      ['20:00', 'Закат в заливе'],
+      ['21:00', 'Обратно в порт'],
     ],
   },
 ];
@@ -92,89 +122,189 @@ const trip = $('#trip'),
   date = $('#date'),
   guests = $('#guests'),
   food = $('#food'),
+  photo = $('#photo'),
   planner = $('dialog');
 let active = 0;
 $('.choices').innerHTML = routes
   .map(
     (r, j) =>
-      `<button aria-controls="itinerary"><small>0${j + 1} / ${r.time}</small><span>${r.name}</span><svg class="icon diagonal" aria-hidden="true" viewBox="0 0 24 24"><path d="M5 19 19 5M6 5h13v13"/></svg></button>`,
+      `<button aria-controls="itinerary"><small>0${j + 1} / ${r.time} · ${r.fare} €</small><span>${r.name}</span><svg class="icon diagonal" aria-hidden="true" viewBox="0 0 24 24"><path d="M5 19 19 5M6 5h13v13"/></svg></button>`,
   )
   .join('');
 trip.replaceChildren(...routes.map((r) => new Option(r.name + ' · ' + r.time)));
+function swap(el, photo, alt) {
+  el.src = 'assets/' + photo + '.webp';
+  el.alt = alt;
+  if (!reduced.matches)
+    el.animate(
+      [
+        { opacity: 0.24, scale: 1.04 },
+        { opacity: 1, scale: 1 },
+      ],
+      { duration: 600, easing: 'ease-out' },
+    );
+}
 function choose(index) {
   active = index;
-  const r = routes[index],
-    photo = $('#destination');
+  const r = routes[index];
   $$('.choices button').forEach((btn, j) =>
     btn.setAttribute('aria-pressed', j === index),
   );
-  photo.src = 'assets/' + r.photo + '.webp';
-  photo.alt = r.alt;
-  $('figcaption span').textContent = r.location;
+  swap($('#destination'), r.photo, r.alt);
+  $('.routes figcaption span').textContent = r.location;
   $('.route-text h3').textContent = r.name;
   $('.route-text p').textContent = r.description;
   $('ol').innerHTML = r.stops
     .map(([time, stop]) => `<li><time>${time}</time>${stop}</li>`)
     .join('');
-  $('.price span').textContent = '€' + r.fare + ' / private yacht';
+  $('.price span').textContent = r.fare + ' € за яхту';
 }
-$$('.choices button').forEach(
-  (btn, j) =>
-    (btn.onclick = () => {
-      choose(j);
-      if (!reduced.matches)
-        $('#destination').animate(
-          [
-            { opacity: 0.2, transform: 'scale(1.06)' },
-            { opacity: 1, transform: 'none' },
-          ],
-          { duration: 600, easing: 'ease-out' },
-        );
+$$('.choices button').forEach((btn, j) => (btn.onclick = () => choose(j)));
+choose(0);
+const moods = [
+  [
+    2,
+    'Выход перед закатом оставляет время для ужина в городе. Лучшие места для двоих — на носу, под самым парусом.',
+  ],
+  [
+    0,
+    'Короткий утренний выход с остановкой на купание. К обеду вы уже на берегу, впереди ещё половина дня.',
+  ],
+  [
+    1,
+    'Целый день для своей компании. Возьмите музыку, устройте обед на корме и сменяйте друг друга на сапборде.',
+  ],
+];
+function mood(j) {
+  const [id, desc] = moods[j];
+  $$('.moods button').forEach((b, i) =>
+    b.setAttribute('aria-pressed', i === j),
+  );
+  $('.advice').textContent = desc;
+  $('#recommend').innerHTML =
+    routes[id].name +
+    ' <svg class="icon arrow" aria-hidden="true" viewBox="0 0 24 24"><path d="M3 12h18m-7-7 7 7-7 7"/></svg>';
+  $('#recommend').onclick = () => choose(id);
+}
+$$('.moods button').forEach((b, j) => (b.onclick = () => mood(j)));
+mood(0);
+let frame = 0;
+const album = [
+  ['aboard', 'Кокпит'],
+  ['wheel', 'У штурвала'],
+  ['deck', 'Палуба'],
+];
+$$('.switch button').forEach(
+  (button, j) =>
+    (button.onclick = () => {
+      frame = (frame + (j ? 1 : -1) + album.length) % album.length;
+      swap($('.album img'), ...album[frame]);
+      $('.switch span').textContent =
+        '0' + (frame + 1) + ' / 03 · ' + album[frame][1];
     }),
 );
-choose(0);
 const now = new Date();
 now.setDate(now.getDate() + 1);
-date.value = date.min = [
+date.min = date.value = [
   now.getFullYear(),
   String(now.getMonth() + 1).padStart(2, '0'),
   String(now.getDate()).padStart(2, '0'),
 ].join('-');
+function cost() {
+  return (
+    routes[trip.selectedIndex].fare +
+    (food.checked ? 25 * Number(guests.value) : 0) +
+    (photo.checked ? 140 : 0)
+  );
+}
 function recalculate() {
   const r = routes[trip.selectedIndex];
-  const extras = food.checked ? 25 * Number(guests.value) : 0;
   $('#summary').textContent =
-    r.time +
-    ' · ' +
     r.stops[0][0] +
-    ' from Palma · €' +
+    '–' +
+    r.stops.at(-1)[0] +
+    ' · ' +
     r.fare +
-    (extras ? ' + €' + extras + ' picnic' : '');
-  $('.total strong').textContent = '€' + (r.fare + extras);
+    ' €' +
+    (food.checked ? ' + ' + 25 * guests.value + ' € за пикник' : '') +
+    (photo.checked ? ' + 140 € за съёмку' : '');
+  $('.total strong').textContent = cost() + ' €';
+  $('#picnic').setAttribute('aria-pressed', food.checked);
+  $('#picnic').textContent = food.checked
+    ? 'Убрать пикник −'
+    : 'Добавить пикник +';
 }
+$('#picnic').onclick = () => {
+  food.checked = !food.checked;
+  recalculate();
+};
 $$('[data-plan]').forEach(
   (btn) =>
     (btn.onclick = () => {
       trip.selectedIndex = active;
       recalculate();
       planner.showModal();
+      planner.scrollTop = 0;
     }),
 );
-$('form').onchange = recalculate;
+$('form').onchange = () => {
+  if (trip.selectedIndex !== active) choose(trip.selectedIndex);
+  recalculate();
+};
+const party = () => number(Number(guests.value), ['гость', 'гостя', 'гостей']);
 $('form').onsubmit = (e) => {
   e.preventDefault();
   const r = routes[trip.selectedIndex];
-  choose(trip.selectedIndex);
   download(
-    'marevia-' + date.value,
+    'Маревия ' + date.value,
     [
-      'MAREVIA · ' + r.name,
-      date.value + ' · Party of ' + guests.value + ' · ' + r.time,
+      'МАРЕВИЯ · ' + r.name,
+      new Date(date.value + 'T12:00:00').toLocaleDateString('ru-RU') +
+        ' · ' +
+        party() +
+        ' · ' +
+        r.time,
+      'Встреча в Пальме за 15 минут до выхода. Местное время.',
       ...r.stops.map((parts) => parts.join('  ')),
       r.description,
-      food.checked ? 'Picnic on board' : 'No picnic',
-      'Estimated total ' + $('.total strong').textContent,
-      'Times are illustrative and depend on season and weather. This is a concept, not a reservation.',
+      food.checked ? 'Пикник на борту' : 'Без пикника',
+      photo.checked ? 'Фотосъёмка — 1 час' : 'Без фотосъёмки',
+      'Итого за яхту ' + cost() + ' €',
+      'Пример программы, не бронь. Остановки и время зависят от погоды и сезона.',
     ].join('\n\n'),
   );
 };
+$('#calendar').onclick = () => {
+  if (!$('form').reportValidity()) return;
+  const r = routes[trip.selectedIndex];
+  const stamp =
+    new Date().toISOString().replaceAll(/[-:]/g, '').slice(0, 15) + 'Z';
+  const local = (t) =>
+    ';TZID=Europe/Madrid:' +
+    date.value.replaceAll('-', '') +
+    'T' +
+    t.replace(':', '') +
+    '00';
+  const lines = [
+    'BEGIN:VCALENDAR',
+    'VERSION:2.0',
+    'PRODID:-//Marevia//Plan//RU',
+    'BEGIN:VEVENT',
+    'UID:' + date.value + '-' + trip.selectedIndex + '@marevia.example',
+    'DTSTAMP:' + stamp,
+    'DTSTART' + local(r.stops[0][0]),
+    'DTEND' + local(r.stops.at(-1)[0]),
+    'SUMMARY:Маревия · ' + r.name,
+    'LOCATION:Пальма-де-Майорка',
+    'DESCRIPTION:План без брони. ' + party() + ' · ' + cost() + ' €',
+    'STATUS:TENTATIVE',
+    'END:VEVENT',
+    'END:VCALENDAR',
+    '',
+  ];
+  download('Маревия ' + date.value, lines.join('\r\n'), true);
+};
+recalculate();
+reveal(
+  '.intro h2,.facts,.routes figure,.route-text,.occasion-body,.diptych figure,.album,.ledger>div,.depart h2,.questions h2,.final h2',
+);
