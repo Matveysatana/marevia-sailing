@@ -1,0 +1,584 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>With the Wind — Sailing in Mallorca</title>
+    <meta
+      name="description"
+      content="A skipper-led yacht for your group. Choose a route from Palma, a time and a menu, and plan your day on the water."
+    />
+    <link rel="icon" type="image/svg+xml" href="../mark.svg" />
+    <link rel="preload" as="image" href="../assets/sea.webp" />
+    <link rel="stylesheet" href="../styles.css" />
+    <link rel="stylesheet" href="../request.css" />
+    <script type="module" src="./main.js"></script>
+  </head>
+  <body id="top">
+    <header>
+      <a class="brand" href="#top"
+        ><svg
+          xmlns="http://www.w3.org/2000/svg"
+          aria-hidden="true"
+          viewBox="0 0 76 55"
+          fill="currentColor"
+        >
+          <path
+            d="M38 1Q15 18 7 36Q19 31 31 35Q26 21 38 1Zm5 2Q33 17 35 36q14 7 32 0Q54 28 43 3Z"
+          />
+          <path
+            d="M2 43q15-6 34 0t38-1M14 49q7-3 21 1t26 0"
+            stroke="currentColor"
+            stroke-linecap="round"
+            stroke-width="3"
+            fill="none"
+          /></svg
+        >With the Wind</a
+      >
+      <nav id="nav">
+        <a href="#voyages">Routes</a><a href="#yacht">Yacht</a
+        ><a href="#questions">FAQs</a><a href="../" lang="ru" hreflang="ru">RU</a>
+      </nav>
+      <button class="book" data-plan>
+        Plan your sail
+        <svg class="icon diagonal" aria-hidden="true" viewBox="0 0 24 24">
+          <path d="M5 19 19 5M6 5h13v13" />
+        </svg></button
+      ><button
+        class="toggle"
+        aria-controls="nav"
+        aria-expanded="false"
+        aria-label="Menu"
+      >
+        <svg class="icon menu" aria-hidden="true" viewBox="0 0 24 24">
+          <path d="M2 8h20M2 16h20" /></svg
+        ><svg class="icon close" aria-hidden="true" viewBox="0 0 24 24">
+          <path d="M5 5l14 14M19 5 5 19" />
+        </svg>
+      </button>
+    </header>
+    <main>
+      <section class="hero">
+        <img
+          class="ocean"
+          fetchpriority="high"
+          src="../assets/sea.webp"
+          alt="White sails and a yacht's wake in turquoise water"
+        />
+        <div class="title">
+          <div class="micro">
+            Private sailing &nbsp; / &nbsp; Balearic Islands
+          </div>
+          <h1>Mallorca<br /><em>under sail</em></h1>
+          <a href="#voyages" class="discover"
+            >Explore routes
+            <svg class="icon down" aria-hidden="true" viewBox="0 0 24 24">
+              <path d="M12 3v18m-7-7 7 7 7-7" /></svg
+          ></a>
+        </div>
+        <div class="latitude">
+          <span>39° 34′ N</span><span>02° 39′ E</span>
+        </div>
+        <div class="rose">
+          <svg
+            class="compass"
+            aria-hidden="true"
+            viewBox="-55 -55 110 110"
+            fill="none"
+            stroke="currentColor"
+            stroke-width=".85"
+          >
+            <circle r="41" stroke-dasharray="1 3.025" />
+            <circle r="35" />
+            <path d="M-46 0h92M0-39V46M-23-23l46 46M23-23l-46 46" />
+            <path d="M0-37 5-5 35 0 5 5 0 37-5 5-35 0-5-5Z" />
+            <path
+              fill="currentColor"
+              d="M0-37V0l5-5ZM35 0H0l5 5ZM0 37V0l-5 5ZM-35 0H0l-5-5Z"
+            />
+            <text
+              y="-44"
+              x="0"
+              fill="currentColor"
+              text-anchor="middle"
+              stroke="none"
+              font-size="10"
+            >
+              N
+            </text></svg
+          ><span>Palma de Mallorca</span>
+        </div>
+      </section>
+      <section class="intro wrap">
+        <svg aria-hidden="true" viewBox="0 0 88 24" class="waves">
+          <path
+            d="M1 6q7-5 14 0t14 0 14 0 14 0 14 0 14 0"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="1.4"
+          />
+          <path
+            d="M1 14q7-5 14 0t14 0 14 0 14 0 14 0 14 0"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="1.4"
+          />
+        </svg>
+        <h2>Where does <em>the wind blow?</em></h2>
+        <p>
+          Beyond Palma’s breakwater, the city fades away. Hear the sails tighten and the waves lap the hull. From here, it is just you, your group and the skipper.
+        </p>
+        <div class="facts">
+          <div><strong>Up to 8</strong>guests aboard</div>
+          <div><strong>2.5–7 hrs</strong>under sail</div>
+          <div><strong>From €395</strong>for the whole yacht</div>
+        </div>
+      </section>
+      <section id="voyages" class="wrap">
+        <div class="section-name micro"><span>01</span> Choose your sail</div>
+        <div class="routes">
+          <div class="choices"></div>
+          <figure>
+            <img
+              id="destination"
+              src="../assets/cove.webp"
+              alt="Turquoise bay"
+              loading="lazy"
+            />
+            <figcaption>
+              <span class="micro"></span
+              ><svg aria-hidden="true" viewBox="0 0 88 24" class="waves">
+                <path
+                  d="M1 6q7-5 14 0t14 0 14 0 14 0 14 0 14 0"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="1.4"
+                />
+                <path
+                  d="M1 14q7-5 14 0t14 0 14 0 14 0 14 0 14 0"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="1.4"
+                />
+              </svg>
+            </figcaption>
+          </figure>
+        </div>
+        <div id="itinerary" aria-live="polite">
+          <div class="route-text">
+            <h3></h3>
+            <p></p>
+          </div>
+          <ol></ol>
+          <div class="price">
+            <span></span
+            ><button class="book" data-plan>
+              Choose route
+              <svg class="icon diagonal" aria-hidden="true" viewBox="0 0 24 24">
+                <path d="M5 19 19 5M6 5h13v13" />
+              </svg>
+            </button>
+          </div>
+        </div>
+      </section>
+      <section id="occasion">
+        <div class="wrap">
+          <div class="section-name micro">
+            <span>02</span> Who is coming along
+          </div>
+          <div class="occasion-body">
+            <h2>Who are we <em>sailing with?</em></h2>
+            <div class="moods">
+              <button>As a couple</button><button>With children</button
+              ><button>With friends</button>
+            </div>
+            <p class="advice" aria-live="polite"></p>
+            <a href="#voyages" class="discover" id="recommend"></a>
+          </div>
+        </div>
+      </section>
+      <section class="wrap moments">
+        <div class="section-name micro"><span>03</span> At anchor</div>
+        <div class="diptych">
+          <figure>
+            <img
+              src="../assets/sup.webp"
+              loading="lazy"
+              alt="Paddleboarding in clear water"
+            />
+            <figcaption>
+              <h3>Calm <em>water</em></h3>
+              <p>
+                Morning and daytime sails include a swimming stop. Take a snorkel mask or paddleboard to explore the rocks. Equipment is included.
+              </p>
+            </figcaption>
+          </figure>
+          <figure>
+            <img
+              src="../assets/tapas.webp"
+              loading="lazy"
+              alt="Mediterranean snacks and lemonade on deck"
+            />
+            <figcaption>
+              <h3>Lunch <em>in the bay</em></h3>
+              <p>
+                Bread with tomatoes, olives, seasonal fruit and lemonade. Bring your own food or add a picnic for €25 per guest.
+              </p>
+              <button id="picnic" class="discover" aria-pressed="false">
+                Add picnic
+                <svg class="icon plus" aria-hidden="true" viewBox="0 0 24 24">
+                  <path d="M4 12h16M12 4v16" />
+                </svg>
+              </button>
+            </figcaption>
+          </figure>
+        </div>
+      </section>
+      <section id="yacht">
+        <div class="wrap">
+          <div class="section-name micro"><span>04</span> Life aboard</div>
+          <div class="yacht-details">
+            <div class="album">
+              <img
+                src="../assets/aboard.webp"
+                loading="lazy"
+                alt="Table and cushioned seating at the stern"
+              />
+              <div class="switch">
+                <button aria-label="Previous photo">
+                  <svg
+                    class="icon arrow"
+                    aria-hidden="true"
+                    viewBox="0 0 24 24"
+                  >
+                    <path d="M3 12h18m-7-7 7 7-7 7" />
+                  </svg></button
+                ><span aria-live="polite">01 / 03 · Cockpit</span
+                ><button aria-label="Next photo">
+                  <svg
+                    class="icon arrow"
+                    aria-hidden="true"
+                    viewBox="0 0 24 24"
+                  >
+                    <path d="M3 12h18m-7-7 7 7-7 7" />
+                  </svg>
+                </button>
+              </div>
+            </div>
+            <div>
+              <h2>Aboard <em>Alba</em></h2>
+              <p>
+                Stretch out in the sun on the bow or relax in the shade around the large table at the stern. The swim platform and ladder make it easy to get straight into the sea.
+              </p>
+              <dl>
+                <div>
+                  <dt>Length</dt>
+                  <dd>12.8 m</dd>
+                </div>
+                <div>
+                  <dt>Passengers</dt>
+                  <dd>Up to 8 people</dd>
+                </div>
+                <div>
+                  <dt>Crew</dt>
+                  <dd>Skipper</dd>
+                </div>
+                <div>
+                  <dt>Below deck</dt>
+                  <dd>Lounge and bathroom</dd>
+                </div>
+              </dl>
+              <button class="discover" data-plan>
+                Calculate price
+                <svg
+                  class="icon diagonal"
+                  aria-hidden="true"
+                  viewBox="0 0 24 24"
+                >
+                  <path d="M5 19 19 5M6 5h13v13" />
+                </svg>
+              </button>
+            </div>
+          </div>
+        </div>
+      </section>
+      <section class="wrap pricebook">
+        <div class="section-name micro"><span>05</span> What’s included</div>
+        <div class="ledger">
+          <div>
+            <h2>One yacht <br /><em>just for you</em></h2>
+            <p>
+              Private charter with no other passengers. Pay for your time on the water, regardless of group size.
+            </p>
+          </div>
+          <div>
+            <p>Included on every route</p>
+            <ul>
+              <li>Yacht with skipper</li>
+              <li>Fuel and marina departure</li>
+              <li>Drinking water and towels</li>
+            </ul>
+            <p>Optional extras</p>
+            <ul>
+              <li>Picnic on deck <strong>€25 / guest</strong></li>
+              <li>One hour with a photographer <strong>140 €</strong></li>
+            </ul>
+            <button class="book" data-plan>
+              Make a plan
+              <svg class="icon diagonal" aria-hidden="true" viewBox="0 0 24 24">
+                <path d="M5 19 19 5M6 5h13v13" />
+              </svg>
+            </button>
+          </div>
+        </div>
+      </section>
+      <section class="depart" id="pier">
+        <div class="wrap">
+          <span class="micro">Meeting point</span>
+          <h2>At the pier <em>in Palma</em></h2>
+          <p>
+            Meet near the Paseo Marítimo waterfront. Allow 15 extra minutes before departure to meet the skipper and settle aboard.
+          </p>
+          <a
+            class="discover"
+            href="https://www.openstreetmap.org/#map=15/39.5667/2.6500"
+            target="_blank"
+            rel="noopener noreferrer"
+            >Port on the map
+            <svg class="icon diagonal" aria-hidden="true" viewBox="0 0 24 24">
+              <path d="M5 19 19 5M6 5h13v13" /></svg
+          ></a>
+        </div>
+      </section>
+      <section id="questions" class="wrap">
+        <div class="section-name micro"><span>06</span> Useful details</div>
+        <div class="questions">
+          <h2>Before <br /><em>setting sail</em></h2>
+          <div>
+            <details>
+              <summary>Do I need sailing experience?</summary>
+              <p>
+                The skipper handles the yacht. Watch the sails being trimmed, try the helm under supervision or simply relax.
+              </p>
+            </details>
+            <details>
+              <summary>What should I bring?</summary>
+              <p>
+                Swimwear, a hat, sunglasses and sunscreen. A light jacket is useful for evening trips. Soft, light-soled shoes are best on deck.
+              </p>
+            </details>
+            <details>
+              <summary>Can I bring children?</summary>
+              <p>
+                Include children in the total guest count. The morning route with a bay stop is ideal for a first sailing experience.
+              </p>
+            </details>
+            <details>
+              <summary>What if the weather changes?</summary>
+              <p>
+                Stops depend on wind and sea conditions. The route and departure time are confirmed with the skipper. Evening times refer to the summer season.
+              </p>
+            </details>
+            <details>
+              <summary>How do I preview a booking?</summary>
+              <p>
+                Choose a sail, date and guest count. Use fictional contact details in the demo request. Save the route or add it to your calendar in the Plan your sail panel.
+              </p>
+            </details>
+          </div>
+        </div>
+      </section>
+      <section id="request" class="inquiry" aria-label="Sailing request">
+        <form method="dialog" novalidate tabindex="-1">
+          <div class="sail-photo">
+            <span class="micro">Palma · Mallorca</span>
+            <h2>See you <br /><em>at sea</em></h2>
+            <p id="sail-when"></p>
+          </div>
+          <div class="pass">
+            <span class="micro">Sailing request</span>
+            <label>Route and stop<select id="route"></select></label>
+            <div class="sail-choices">
+              <div class="chooser">
+                <span>Departure date</span
+                ><button
+                  type="button"
+                  aria-haspopup="dialog"
+                  aria-controls="sail-dates"
+                  aria-expanded="false"
+                  id="choose-date"
+                >
+                  <span></span
+                  ><svg viewBox="0 0 24 24" class="icon" aria-hidden="true">
+                    <path d="M4 5h16v16H4zM4 10h16M8 3v4m8-4v4" />
+                  </svg>
+                </button>
+                <div
+                  class="dates"
+                  role="dialog"
+                  aria-label="Choose departure date"
+                  id="sail-dates"
+                  hidden
+                ></div>
+              </div>
+              <label>Places aboard<select id="seats"></select></label>
+            </div>
+            <p class="field-error" role="alert" id="sail-error"></p>
+            <div class="onboard">
+              <label><input type="checkbox" id="lunch" />Picnic</label
+              ><label><input type="checkbox" id="camera" />Photographer</label>
+            </div>
+            <p role="note">Demo: no data is sent. Use fictional details only.</p>
+            <div class="contacts">
+              <label
+                >Name<input
+                  type="text"
+                  autocomplete="off"
+                  required
+                  maxlength="60"
+                  data-contact
+                  aria-describedby="name-hint"
+                  placeholder="Anna" value="Anna" readonly /><span
+                  class="field-error"
+                  id="name-hint"
+                  aria-live="polite"
+                ></span
+              ></label>
+              <label
+                >Email address<input
+                  type="email"
+                  required
+                  autocomplete="off"
+                  inputmode="email"
+                  maxlength="254"
+                  data-contact
+                  aria-describedby="mail-hint"
+                  placeholder="anna@example.com" value="anna@example.com" readonly /><span
+                  class="field-error"
+                  id="mail-hint"
+                  aria-live="polite"
+                ></span
+              ></label>
+            </div>
+            <div class="payline">
+              <span>Total for the yacht</span><strong aria-live="polite"></strong>
+            </div>
+            <button type="submit" class="book">Preview confirmation</button>
+          </div>
+        </form>
+        <div class="sent" hidden role="status">
+          <svg
+            viewBox="0 0 72 72"
+            aria-hidden="true"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="3"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+          >
+            <circle cx="36" cy="36" r="33" />
+            <path d="m22 37 10 10 19-22" />
+          </svg>
+          <h2 tabindex="-1">Demo request complete</h2>
+          <p></p>
+          <button type="button" class="book">New request</button>
+        </div>
+      </section>
+    </main>
+    <footer class="end">
+      <div class="wrap">
+        <div class="sign">
+          <a class="brand" href="#top"
+            ><svg
+              xmlns="http://www.w3.org/2000/svg"
+              aria-hidden="true"
+              viewBox="0 0 76 55"
+              fill="currentColor"
+            >
+              <path
+                d="M38 1Q15 18 7 36Q19 31 31 35Q26 21 38 1Zm5 2Q33 17 35 36q14 7 32 0Q54 28 43 3Z"
+              />
+              <path
+                d="M2 43q15-6 34 0t38-1M14 49q7-3 21 1t26 0"
+                stroke="currentColor"
+                stroke-linecap="round"
+                stroke-width="3"
+                fill="none"
+              /></svg
+            >With the Wind</a
+          >
+          <p>Sailing trips</p>
+        </div>
+        <div class="directory">
+          <strong>On the water</strong><a href="#voyages">Routes</a
+          ><a href="#occasion">Occasions</a
+          ><a href="#yacht">Our yacht</a>
+        </div>
+        <div class="directory">
+          <strong>Before setting sail</strong><a href="#pier">Meeting point</a
+          ><a href="#questions">FAQs</a
+          ><a href="#request">Preview a request</a>
+        </div>
+        <a class="up" href="#top" aria-label="Back to top"
+          ><svg viewBox="0 0 24 24" class="icon" aria-hidden="true">
+            <path d="M12 20V4m-7 7 7-7 7 7" /></svg
+        ></a>
+        <div class="endnote">
+          <p>© With the Wind · Concept</p>
+          <p>Palma, Mallorca · Up to 8 guests</p>
+        </div>
+      </div>
+    </footer>
+    <dialog aria-labelledby="day-title">
+      <button type="button" class="close" aria-label="Close">
+        <svg class="icon close" aria-hidden="true" viewBox="0 0 24 24">
+          <path d="M5 5l14 14M19 5 5 19" />
+        </svg>
+      </button>
+      <form>
+        <span class="micro">With the Wind / Palma</span>
+        <h2 id="day-title">Your <em>route</em></h2>
+        <label>Sail<select id="trip"></select></label>
+        <div class="group">
+          <label>Departure date<input id="date" type="date" required /></label>
+          <label
+            >Guests<select id="guests">
+              <option value="1">1</option>
+              <option selected value="2">2</option>
+              <option value="3">3</option>
+              <option value="4">4</option>
+              <option value="5">5</option>
+              <option value="6">6</option>
+              <option value="7">7</option>
+              <option value="8">8</option>
+            </select></label
+          >
+        </div>
+        <label class="check"
+          ><input type="checkbox" id="food" /> Picnic
+          <span>€25 per guest</span></label
+        >
+        <label class="check"
+          ><input type="checkbox" id="photo" /> Photographer
+          <span>€140 per hour</span></label
+        >
+        <p id="summary"></p>
+        <div class="total" aria-live="polite">
+          Total for the yacht <strong></strong>
+        </div>
+        <button type="button" id="checkout" class="book">Preview request</button
+        ><button type="submit" class="download">
+          Download route
+          <svg class="icon save" aria-hidden="true" viewBox="0 0 24 24">
+            <path d="M12 2v13m-5-5 5 5 5-5M4 16v5h16v-5" />
+          </svg></button
+        ><button id="calendar" type="button" class="discover">
+          Save to calendar
+          <svg class="icon calendar" aria-hidden="true" viewBox="0 0 24 24">
+            <path d="M4 5h16v16H4zM4 10h16M8 3v4m8-4v4" />
+          </svg>
+        </button>
+      </form>
+    </dialog>
+  </body>
+</html>

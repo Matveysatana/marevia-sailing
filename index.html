@@ -37,7 +37,7 @@
       >
       <nav id="nav">
         <a href="#voyages">Маршруты</a><a href="#yacht">Яхта</a
-        ><a href="#questions">Вопросы</a>
+        ><a href="#questions">Вопросы</a><a href="./en/" lang="en" hreflang="en">EN</a>
       </nav>
       <button class="book" data-plan>
         План выхода
@@ -396,8 +396,8 @@
             <details>
               <summary>Как подтвердить бронирование?</summary>
               <p>
-                Выберите прогулку, дату и число мест. Укажите имя и электронную
-                почту в заявке. Сохранить маршрут и добавить его в календарь
+                Выберите прогулку, дату и число мест. Укажите вымышленные имя и электронную
+                почту в демо-заявке. Сохранить маршрут и добавить его в календарь
                 можно в разделе «План выхода».
               </p>
             </details>
@@ -444,16 +444,17 @@
               <label><input type="checkbox" id="lunch" />Пикник</label
               ><label><input type="checkbox" id="camera" />Фотограф</label>
             </div>
+            <p role="note">Демо: данные не отправляются. Используйте только вымышленные данные.</p>
             <div class="contacts">
               <label
                 >Имя<input
                   type="text"
-                  autocomplete="given-name"
+                  autocomplete="off"
                   required
                   maxlength="60"
                   data-contact
                   aria-describedby="name-hint"
-                  placeholder="Анна" /><span
+                  placeholder="Анна" value="Анна" readonly /><span
                   class="field-error"
                   id="name-hint"
                   aria-live="polite"
@@ -463,12 +464,12 @@
                 >Электронная почта<input
                   type="email"
                   required
-                  autocomplete="email"
+                  autocomplete="off"
                   inputmode="email"
                   maxlength="254"
                   data-contact
                   aria-describedby="mail-hint"
-                  placeholder="anna@mail.ru" /><span
+                  placeholder="anna@example.com" value="anna@example.com" readonly /><span
                   class="field-error"
                   id="mail-hint"
                   aria-live="polite"
@@ -478,7 +479,7 @@
             <div class="payline">
               <span>Итого за яхту</span><strong aria-live="polite"></strong>
             </div>
-            <button type="submit" class="book">Отправить заявку</button>
+            <button type="submit" class="book">Посмотреть подтверждение</button>
           </div>
         </form>
         <div class="sent" hidden role="status">
@@ -494,7 +495,7 @@
             <circle cx="36" cy="36" r="33" />
             <path d="m22 37 10 10 19-22" />
           </svg>
-          <h2 tabindex="-1">Заявка отправлена!</h2>
+          <h2 tabindex="-1">Демо-заявка завершена</h2>
           <p></p>
           <button type="button" class="book">Новая заявка</button>
         </div>
